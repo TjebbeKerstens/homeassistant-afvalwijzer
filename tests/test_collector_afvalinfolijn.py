@@ -156,11 +156,19 @@ def test_select_address_picks_the_one_with_the_suffix(suffix, expected):
     assert afvalinfolijn._select_address(addresses, suffix) is addresses[expected]
 
 
-def test_select_address_falls_back_to_the_first():
-    """The API matched the address already; an unknown suffix doesn't reject it."""
+def test_select_address_with_an_unknown_suffix_is_none():
+    """An unknown suffix among several addresses must not pick another address."""
     addresses = [_address("A"), _address("B")]
 
-    assert afvalinfolijn._select_address(addresses, "Z") is addresses[0]
+    assert afvalinfolijn._select_address(addresses, "Z") is None
+
+
+def test_select_address_without_suffix_or_with_one_address_falls_back():
+    """No suffix, or a single address, uses the first address."""
+    addresses = [_address("A"), _address("B")]
+
+    assert afvalinfolijn._select_address(addresses, "") is addresses[0]
+    assert afvalinfolijn._select_address(addresses[:1], "Z") is addresses[0]
 
 
 def test_select_address_without_addresses_is_none():
